@@ -15,6 +15,23 @@ from .serializers import (
     KYCProfileSerializer
 )
 
+
+def _get_customer_name(user, profile):
+    for field in ("full_name", "customer_name", "name"):
+        value = getattr(profile, field, "")
+        if value:
+            return str(value).strip()
+
+    name_parts = [
+        str(getattr(profile, field, "") or "").strip()
+        for field in ("first_name", "middle_name", "last_name")
+    ]
+    profile_name = " ".join(part for part in name_parts if part)
+    if profile_name:
+        return profile_name
+
+    return user.get_full_name().strip() or getattr(user, "username", "")
+
 # view for KYC profile personal details
 class KYCProfileMeView(APIView):
     authentication_classes = [JWTAuthentication]
